@@ -1,5 +1,7 @@
 # SOLID Smell Prompts
 
+Use these prompts to investigate concrete maintenance costs in the current changes or requirements. Cite the affected code and the consequence. Skip proposals for hypothetical variants and prefer the smallest change that addresses the present issue.
+
 ## SRP (Single Responsibility)
 
 - File owns unrelated concerns (e.g., HTTP + DB + domain rules in one file)
@@ -10,10 +12,9 @@
 
 ## OCP (Open/Closed)
 
-- Adding a new behavior requires editing many switch/if blocks
-- Feature growth requires modifying core logic rather than extending
-- No plugin/strategy/hook points for variation
-- **Ask**: "Can I add a new variant without touching existing code?"
+- Behavior required by the current change must be updated in several branches, creating a concrete risk of inconsistent results.
+- Existing variants share rules that repeatedly drift when changed separately.
+- **Ask**: "Which current change becomes harder or riskier, and would a small local change solve it?"
 
 ## LSP (Liskov Substitution)
 
@@ -31,10 +32,9 @@
 
 ## DIP (Dependency Inversion)
 
-- High-level logic depends on concrete IO, storage, or network types
-- Hard-coded implementations instead of abstractions or injection
-- Import chains that couple business logic to infrastructure
-- **Ask**: "Can I swap the implementation without changing business logic?"
+- A direct dependency on I/O, storage, or networking prevents a test or behavior required now.
+- An import chain couples shared business rules to infrastructure that must change for the current work.
+- **Ask**: "What concrete change or verification is blocked by this dependency?"
 
 ---
 
@@ -42,7 +42,7 @@
 
 | Smell | Signs |
 |-------|-------|
-| **Long method** | Function > 30 lines, multiple levels of nesting |
+| **Hard-to-follow control flow** | Branches obscure a concrete ordering, state, or error-handling rule. Line count alone is insufficient. |
 | **Feature envy** | Method uses more data from another class than its own |
 | **Data clumps** | Same group of parameters passed together repeatedly |
 | **Primitive obsession** | Using strings/numbers instead of domain types |
@@ -57,9 +57,9 @@
 ## Refactor Heuristics
 
 1. **Split by responsibility, not by size** - A small file can still violate SRP
-2. **Introduce abstraction only when needed** - Wait for the second use case
+2. **Introduce abstraction only when needed** - Show which current requirement or recurring maintenance problem it solves. Keep the direct implementation when it already serves that need.
 3. **Keep refactors incremental** - Isolate behavior before moving
 4. **Preserve behavior first** - Add tests before restructuring
 5. **Name things by intent** - If naming is hard, the abstraction might be wrong
 6. **Prefer composition over inheritance** - Inheritance creates tight coupling
-7. **Make illegal states unrepresentable** - Use types to enforce invariants
+7. **Use types for meaningful invariants** - Consider a type change when callers can currently create an invalid state with a concrete consequence and the change would simplify enforcement.

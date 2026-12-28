@@ -14,6 +14,13 @@ description: "审查当前 Git 改动，检查设计原则、代码质量、性�
 - 维护类问题可说明以后改代码时容易出什么错。根据代码证据描述影响，尚未证实的后果用“可能”表述。
 - 接着写**问题原因**和**修复建议**。指出相关代码做了什么、为什么会造成上述结果，以及具体该怎么改。必要的专业术语首次出现时用中文解释。
 
+## 问题判定与修复范围
+
+- 检查清单用来找线索。列为问题前，结合本次改动、调用链和现有约束，说明哪条路径能触发、违反了什么约定或造成什么具体影响，并标出代码依据。维护类问题可引用本次需求或现有代码中能指出的改动成本。可从代码和约定推导风险，无需等到线上实际出错。
+- 建议补校验或异常处理前，先确认入口校验、类型与数据约束、框架和上层处理是否已经覆盖。已有保障时省略重复的空值检查、兜底分支和局部捕获。外部输入、权限校验和数据写入等关键边界仍需核实保障是否真的生效。
+- 优先给出能解决当前问题的最小改动。只有当前需求、已有维护成本或性能证据表明确有收益时，才建议抽接口、增加扩展点、配置或缓存。仅仅缺少某种设计模式、方法偏长或将来可能扩展，都不足以列为问题，也无需放进其他建议。
+- 有具体线索和潜在影响，但缺少决定性的调用约定、配置或运行数据时，放到**待核实**，写明所缺证据以及如何核实。待核实项不分级、不计入问题总数，也不单独阻塞合并。没有具体依据的猜测直接省略。
+
 ## 严重程度
 
 | 级别 | 名称 | 判断依据 | 处理建议 |
@@ -41,11 +48,11 @@ description: "审查当前 Git 改动，检查设计原则、代码质量、性�
 - Load `references/solid-checklist.md` for specific prompts.
 - Look for:
   - **SRP**: Overloaded modules with unrelated responsibilities.
-  - **OCP**: Frequent edits to add behavior instead of extension points.
+  - **OCP**: Current behavior changes repeatedly require coordinated edits, causing concrete maintenance costs or inconsistent behavior.
   - **LSP**: Subclasses that break expectations or require type checks.
   - **ISP**: Wide interfaces with unused methods.
-  - **DIP**: High-level logic tied to low-level implementations.
-- When you propose a refactor, explain *why* it improves cohesion/coupling and outline a minimal, safe split.
+  - **DIP**: A concrete dependency makes a current change or required test materially harder.
+- When you propose a refactor, explain which current problem it solves and show the smallest safe change.
 - If refactor is non-trivial, propose an incremental plan instead of a large rewrite.
 
 ### 3) Removal candidates + iteration plan
@@ -71,10 +78,9 @@ description: "审查当前 Git 改动，检查设计原则、代码质量、性�
 
 - Load `references/code-quality-checklist.md` for coverage.
 - Check for:
-  - **Error handling**: swallowed exceptions, overly broad catch, missing error handling, async errors
-  - **Performance**: N+1 queries, CPU-intensive ops in hot paths, missing cache, unbounded memory
-  - **Boundary conditions**: null/undefined handling, empty collections, numeric boundaries, off-by-one
-- Flag issues that may cause silent failures or production incidents.
+  - **Error handling**: failures that are swallowed, reported incorrectly, or left unhandled after tracing propagation
+  - **Performance**: costly query patterns, CPU work in hot paths, or unbounded memory growth supported by the expected workload or measurements
+  - **Boundary conditions**: reachable nulls, empty collections, numeric boundary cases, or off-by-one errors with an observable consequence
 
 ### 6) 输出审查报告
 
@@ -102,8 +108,11 @@ description: "审查当前 Git 改动，检查设计原则、代码质量、性�
 ## 代码清理与后续计划
 [列出可以立即删除和需要暂缓删除的代码，说明依据和验证方式。]
 
+## 待核实
+[列出有代码线索的风险、尚缺的证据和核实方法。]
+
 ## 其他建议
-[列出不影响合并的可选改进。]
+[列出对当前需求有明确收益的可选改进。]
 ```
 
 **行内评论**也要先用大白话讲清场景和影响。以下示例仅演示写法，实际审查时按代码证据填写位置、级别和内容。
@@ -116,7 +125,7 @@ description: "审查当前 Git 改动，检查设计原则、代码质量、性�
 ::
 ```
 
-**未发现问题时**，明确写出“本次审查未发现问题”，说明检查了哪些内容、哪些部分尚未验证，以及仍需关注的风险或建议补充的测试。省略问题列表和修复选项。
+**未发现已确认的问题时**，说明检查范围和未验证的部分，保留适用的待核实项。省略问题列表和修复选项。仅有待核实项时，可写“本次审查未确认缺陷，以下风险还需核实”。
 
 ### 7) 确认后续操作
 

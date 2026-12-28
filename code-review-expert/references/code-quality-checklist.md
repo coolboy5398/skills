@@ -1,5 +1,7 @@
 # Code Quality Checklist
 
+Use these items as prompts. Follow the actual call path and check input contracts, existing validation, and framework handling before reporting missing checks or proposing new safeguards.
+
 ## Error Handling
 
 ### Anti-patterns to Flag
@@ -11,8 +13,8 @@
   ```
 - **Overly broad catch**: Catching `Exception`/`Error` base class instead of specific types
 - **Error information leakage**: Stack traces or internal details exposed to users
-- **Missing error handling**: No try-catch around fallible operations (I/O, network, parsing)
-- **Async error handling**: Unhandled promise rejections, missing `.catch()`, no error boundary
+- **Unhandled failures**: A reachable error is lost, reaches an unsuitable boundary, or leaves state inconsistent. If the existing caller or middleware handles it correctly, let it propagate.
+- **Async error handling**: A rejected promise is neither awaited nor handled through an existing error path, causing an observable failure.
 
 ### Best Practices to Check
 
@@ -20,8 +22,8 @@
 - [ ] Error messages are user-friendly (no internal details exposed)
 - [ ] Errors are logged with sufficient context for debugging
 - [ ] Async errors are properly propagated or handled
-- [ ] Fallback behavior is defined for recoverable errors
-- [ ] Critical errors trigger alerts/monitoring
+- [ ] A fallback is used only where recovery is possible and the fallback preserves the expected behavior
+- [ ] Critical errors remain visible through the project's monitoring, where required
 
 ### Questions to Ask
 - "What happens when this operation fails?"
@@ -32,12 +34,14 @@
 
 ## Performance & Caching
 
+Tie performance findings to measurements or a concrete cost under the expected workload. Check whether removing duplicate work or batching solves the issue before suggesting caching or memoization.
+
 ### CPU-Intensive Operations
 
 - **Expensive operations in hot paths**: Regex compilation, JSON parsing, crypto in loops
 - **Blocking main thread**: Sync I/O, heavy computation without worker/async
 - **Unnecessary recomputation**: Same calculation done multiple times
-- **Missing memoization**: Pure functions called repeatedly with same inputs
+- **Costly repeated calculations**: A frequently used path repeats the same expensive work with a meaningful latency or resource cost.
 
 ### Database & I/O
 
@@ -56,7 +60,7 @@
 
 ### Caching Issues
 
-- **Missing cache for expensive operations**: Repeated API calls, DB queries, computations
+- **Costly repeated requests or reads**: Consider a cache only when the cost is established and the freshness and invalidation requirements are clear.
 - **Cache without TTL**: Stale data served indefinitely
 - **Cache without invalidation strategy**: Data updated but cache not cleared
 - **Cache key collisions**: Insufficient key uniqueness
@@ -66,8 +70,8 @@
 
 - **Unbounded collections**: Arrays/maps that grow without limit
 - **Large object retention**: Holding references preventing GC
-- **String concatenation in loops**: Use StringBuilder/join instead
-- **Loading large files entirely**: Use streaming instead
+- **String building in large loops**: Repeated copying has a meaningful cost for the expected input size.
+- **Loading entire files into memory**: The supported file sizes or concurrent reads can exceed the memory budget.
 
 ### Questions to Ask
 - "What's the time complexity of this operation?"
@@ -79,24 +83,24 @@
 
 ## Boundary Conditions
 
+Verify that the input can reach the operation and would change the result, raise an error, or break a contract. Skip additional checks when the caller, types, or data constraints already exclude the case.
+
 ### Null/Undefined Handling
 
-- **Missing null checks**: Accessing properties on potentially null objects
+- **Reachable null dereference**: An actual input source can supply null, and no earlier guarantee excludes it.
 - **Truthy/falsy confusion**: `if (value)` when `0` or `""` are valid
 - **Optional chaining overuse**: `a?.b?.c?.d` hiding structural issues
 - **Null vs undefined inconsistency**: Mixed usage without clear convention
 
 ### Empty Collections
 
-- **Empty array not handled**: Code assumes array has items
-- **Empty object edge case**: `for...in` or `Object.keys` on empty object
-- **First/last element access**: `arr[0]` or `arr[arr.length-1]` without length check
+- **Empty collection breaks an assumption**: Empty input is reachable, and the result depends on an item or property being present.
 
 ### Numeric Boundaries
 
-- **Division by zero**: Missing check before division
+- **Division by zero**: The denominator can be zero and the resulting error or value breaks downstream behavior.
 - **Integer overflow**: Large numbers exceeding safe integer range
-- **Floating point comparison**: Using `===` instead of epsilon comparison
+- **Floating point comparison**: Exact equality can reject results that should match under the operation's precision requirements.
 - **Negative values**: Index or count that shouldn't be negative
 - **Off-by-one errors**: Loop bounds, array slicing, pagination
 
@@ -107,19 +111,19 @@
 - **Very long strings**: No length limits causing memory/display issues
 - **Unicode edge cases**: Emoji, RTL text, combining characters
 
-### Common Patterns to Flag
+### Patterns to Verify in Context
 
 ```javascript
-// Dangerous: no null check
+// Check whether the input contract allows a missing profile.
 const name = user.profile.name
 
-// Dangerous: array access without check
+// Check whether the caller guarantees a nonempty list.
 const first = items[0]
 
-// Dangerous: division without check
+// Check whether count can be zero on this path.
 const avg = total / count
 
-// Dangerous: truthy check excludes valid values
+// Check whether this operation accepts 0, an empty string, or false.
 if (value) { ... }  // fails for 0, "", false
 ```
 
