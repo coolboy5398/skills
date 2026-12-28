@@ -1,52 +1,54 @@
-# Removal and Iteration Plan Template
+# 代码清理与后续计划模板
 
-## Priority Levels
+## 清理优先级
 
-- [ ] **P0**: Immediate removal needed (security risk, significant cost, blocking other work)
-- [ ] **P1**: Remove in current sprint
-- [ ] **P2**: Backlog / next iteration
+- [ ] **P0**　需要立即删除，存在安全风险、成本过高或阻碍其他工作
+- [ ] **P1**　在本轮迭代内删除
+- [ ] **P2**　列入待办事项或安排在下轮迭代处理
 
 ---
 
-## Safe to Remove Now
+## 可以立即删除
 
-### Item: [Name/Description]
+### [待删除的代码名称或简短描述]
 
-| Field | Details |
+| 项目 | 说明 |
 |-------|---------|
-| **Location** | `path/to/file.ts:line` |
-| **Rationale** | Why this should be removed |
-| **Evidence** | Unused (no references), dead feature flag, deprecated API |
-| **Impact** | None / Low - no active consumers |
-| **Deletion steps** | 1. Remove code 2. Remove tests 3. Remove config |
-| **Verification** | Run tests, check no runtime errors, monitor logs |
+| **通俗说明** | 用大白话说清保留这段代码会带来什么麻烦 |
+| **位置** | `文件路径:行号` |
+| **删除原因** | 为什么可以删除这段代码 |
+| **判断依据** | 列出查到的依据，如已无引用、功能开关已废弃、接口已停用 |
+| **删除影响** | 说明是否还有调用方，以及哪些功能可能受影响 |
+| **删除步骤** | 依次列出需要清理的代码、相关测试和配置 |
+| **验证方法** | 说明应运行哪些测试、检查哪些运行错误和日志 |
 
 ---
 
-## Defer Removal (Plan Required)
+## 暂缓删除，先安排迁移
 
-### Item: [Name/Description]
+### [待删除的代码名称或简短描述]
 
-| Field | Details |
+| 项目 | 说明 |
 |-------|---------|
-| **Location** | `path/to/file.ts:line` |
-| **Why defer** | Active consumers, needs migration, stakeholder sign-off |
-| **Preconditions** | Feature flag off for 2 weeks, telemetry shows 0 usage |
-| **Breaking changes** | List any API/contract changes |
-| **Migration plan** | Steps for consumers to migrate |
-| **Timeline** | Target date or sprint |
-| **Owner** | Person/team responsible |
-| **Validation** | Metrics to confirm safe removal (error rates, usage counts) |
-| **Rollback plan** | How to restore if issues found |
+| **通俗说明** | 用大白话说清现在删除会影响谁、导致什么问题 |
+| **位置** | `文件路径:行号` |
+| **暂缓原因** | 说明还有哪些调用方、迁移工作或待确认事项 |
+| **删除前提** | 列出可以安全删除的条件，如关闭功能两周后监控显示调用次数为零 |
+| **不兼容的改动** | 列出会影响现有调用方的接口或使用约定变化 |
+| **迁移计划** | 说明调用方如何逐步切换到替代方案 |
+| **时间安排** | 目标日期或迭代周期 |
+| **负责人** | 负责的人员或团队 |
+| **验证方法** | 说明如何通过错误率、调用次数等指标确认可以安全删除 |
+| **回退方案** | 说明发现问题后如何恢复 |
 
 ---
 
-## Checklist Before Removal
+## 删除前检查清单
 
-- [ ] Searched codebase for all references (`rg`, `grep`)
-- [ ] Checked for dynamic/reflection-based usage
-- [ ] Verified no external consumers (APIs, SDKs, docs)
-- [ ] Feature flag telemetry reviewed (if applicable)
-- [ ] Tests updated/removed
-- [ ] Documentation updated
-- [ ] Team notified (if shared code)
+- [ ] 已用 `rg` 或 `grep` 搜索整个代码库中的引用
+- [ ] 已检查动态调用和反射调用
+- [ ] 已核对对外接口、开发工具包和文档，确认没有外部调用方
+- [ ] 若涉及功能开关，已查看相关监控数据
+- [ ] 已更新或移除相关测试
+- [ ] 已更新相关文档
+- [ ] 若涉及共享代码，已通知相关团队

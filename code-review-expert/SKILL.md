@@ -1,22 +1,27 @@
 ---
 name: code-review-expert
-description: "Expert code review of current git changes with a senior engineer lens. Detects SOLID violations, security risks, and proposes actionable improvements."
+description: "审查当前 Git 改动，检查设计原则、代码质量、性能和安全风险。用简体中文报告每个问题，先用大白话讲清实际影响，再给出原因和修复建议。"
 ---
 
-# Code Review Expert
+# 代码审查专家
 
-## Overview
+## 审查与表达要求
 
-Perform a structured review of the current git changes with focus on SOLID, architecture, removal candidates, and security risks. Default to review-only output unless the user asks to implement changes.
+审查当前 Git 改动，重点关注 SOLID 设计原则、架构、可清理的代码和安全风险。默认只审查，用户明确确认后才修改代码。
 
-## Severity Levels
+- 所有面向用户的文字都用简体中文，包括进度提示、范围确认、报告、行内评论、清理计划和后续选项。引用英文检查清单时，用中文转述。文件路径、代码标识符、命令、优先级编号和工具语法保留原样。
+- 每条问题在标题后先写**通俗说明**，用大白话讲清在什么情况下，谁会遇到什么具体问题。篇幅以讲清楚为准，不限句数。简单问题可以一句话说完，复杂问题可以分几句讲清事情的经过和影响，必要时举个贴近实际使用场景的例子。
+- 维护类问题可说明以后改代码时容易出什么错。根据代码证据描述影响，尚未证实的后果用“可能”表述。
+- 接着写**问题原因**和**修复建议**。指出相关代码做了什么、为什么会造成上述结果，以及具体该怎么改。必要的专业术语首次出现时用中文解释。
 
-| Level | Name | Description | Action |
+## 严重程度
+
+| 级别 | 名称 | 判断依据 | 处理建议 |
 |-------|------|-------------|--------|
-| **P0** | Critical | Security vulnerability, data loss risk, correctness bug | Must block merge |
-| **P1** | High | Logic error, significant SOLID violation, performance regression | Should fix before merge |
-| **P2** | Medium | Code smell, maintainability concern, minor SOLID violation | Fix in this PR or create follow-up |
-| **P3** | Low | Style, naming, minor suggestion | Optional improvement |
+| **P0** | 严重 | 安全漏洞、数据丢失风险、结果错误 | 必须修复后才能合并 |
+| **P1** | 高 | 逻辑错误、严重违反设计原则、性能下降 | 建议合并前修复 |
+| **P2** | 中 | 代码难以维护、轻微违反设计原则 | 本次修复或安排后续处理 |
+| **P3** | 低 | 代码风格、命名等细节 | 可选改进 |
 
 ## Workflow
 
@@ -71,77 +76,70 @@ Perform a structured review of the current git changes with focus on SOLID, arch
   - **Boundary conditions**: null/undefined handling, empty collections, numeric boundaries, off-by-one
 - Flag issues that may cause silent failures or production incidents.
 
-### 6) Output format
+### 6) 输出审查报告
 
-Structure your review as follows:
+按严重程度从高到低分组。同一级别内按功能归类，每条问题都包含下方三项内容。省略没有问题的分组和不适用的章节。
 
 ```markdown
-## Code Review Summary
+## 代码审查摘要
 
-**Files reviewed**: X files, Y lines changed
-**Overall assessment**: [APPROVE / REQUEST_CHANGES / COMMENT]
-
----
-
-## Findings
-
-### P0 - Critical
-(none or list)
-
-### P1 - High
-- **[file:line]** Brief title
-  - Description of issue
-  - Suggested fix
-
-### P2 - Medium
-...
-
-### P3 - Low
-...
+**审查范围**　共审查 X 个文件，涉及 Y 行改动。
+**总体结论**　[可以合并 / 需要修改 / 仅提出建议]
 
 ---
 
-## Removal/Iteration Plan
-(if applicable)
+## 发现的问题
 
-## Additional Suggestions
-(optional improvements, not blocking)
+### [级别和中文名称，如 P1 · 高]
+
+- **[文件路径:行号] 简短的中文标题**
+  - **通俗说明**　[触发场景和实际影响]
+  - **问题原因**　[具体代码和出错原因]
+  - **修复建议**　[可执行的修改办法]
+
+---
+
+## 代码清理与后续计划
+[列出可以立即删除和需要暂缓删除的代码，说明依据和验证方式。]
+
+## 其他建议
+[列出不影响合并的可选改进。]
 ```
 
-**Inline comments**: Use this format for file-specific findings:
+**行内评论**也要先用大白话讲清场景和影响。以下示例仅演示写法，实际审查时按代码证据填写位置、级别和内容。
+
 ```
-::code-comment{file="path/to/file.ts" line="42" severity="P1"}
-Description of the issue and suggested fix.
+::code-comment{file="src/order.ts" line="42" severity="P1"}
+通俗说明　用户点了提交，等了几秒没看到结果，以为没点上，就又点了一次。这样一来，原本只想下一单，却可能生成两笔订单。
+问题原因　第一次请求还没返回时，按钮仍能点击，每次点击都会发送下单请求。
+修复建议　提交后立即禁用按钮，请求结束后再恢复。
 ::
 ```
 
-**Clean review**: If no issues found, explicitly state:
-- What was checked
-- Any areas not covered (e.g., "Did not verify database migrations")
-- Residual risks or recommended follow-up tests
+**未发现问题时**，明确写出“本次审查未发现问题”，说明检查了哪些内容、哪些部分尚未验证，以及仍需关注的风险或建议补充的测试。省略问题列表和修复选项。
 
-### 7) Next steps confirmation
+### 7) 确认后续操作
 
-After presenting findings, ask user how to proceed:
+发现问题后，汇总各级别的数量，请用户选择后续操作。
 
 ```markdown
 ---
 
-## Next Steps
+## 下一步
 
-I found X issues (P0: _, P1: _, P2: _, P3: _).
+共发现 X 个问题，其中 P0（严重）_ 个、P1（高）_ 个、P2（中）_ 个、P3（低）_ 个。
 
-**How would you like to proceed?**
+**接下来希望怎么处理？**
 
-1. **Fix all** - I'll implement all suggested fixes
-2. **Fix P0/P1 only** - Address critical and high priority issues
-3. **Fix specific items** - Tell me which issues to fix
-4. **No changes** - Review complete, no implementation needed
+1. 修复全部问题
+2. 只修复 P0（严重）和 P1（高）问题
+3. 只修复指定问题，请提供问题标题或文件位置
+4. 仅审查，保留现有代码
 
-Please choose an option or provide specific instructions.
+请选择一项，也可以直接说明其他处理要求。
 ```
 
-**Important**: Do NOT implement any changes until user explicitly confirms. This is a review-first workflow.
+**用户明确确认后，才能按确认的范围修改代码。**
 
 ## Resources
 
