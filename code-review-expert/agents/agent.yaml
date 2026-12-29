@@ -1,7 +1,7 @@
 interface:
   display_name: "代码审查专家"
   short_description: "用简体中文审查代码，逐条用大白话解释影响、原因和修复办法"
-  default_prompt: "请用 $code-review-expert 审查当前 Git 改动中的设计、安全、并发、异常处理、性能和边界问题，全程使用简体中文。每条先用大白话讲清何时会出什么问题，复杂情况可以分几句说明，再给出原因和修复建议。"
+  default_prompt: "请用 $code-review-expert 审查当前 Git 改动中的设计、安全、并发、异常处理、性能和边界问题，全程使用简体中文。将已确认的问题按 P0 到 P3 排序，汇总到一张 Markdown 表格中，每个问题一行。每条先用大白话讲清何时会出什么问题，复杂情况可以分几句说明，再给出原因和修复建议。"
 
 # Agent-agnostic skill - works with any LLM provider.
 # No provider-specific configuration required.

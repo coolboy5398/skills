@@ -1,6 +1,6 @@
 ---
 name: code-review-expert
-description: "审查当前 Git 改动，检查设计原则、代码质量、性能和安全风险。用简体中文报告每个问题，先用大白话讲清实际影响，再给出原因和修复建议。"
+description: "审查当前 Git 改动，检查设计原则、代码质量、性能和安全风险。用一张简体中文 Markdown 表格汇总问题，每个问题一行，先用大白话讲清实际影响，再给出原因和修复建议。"
 ---
 
 # 代码审查专家
@@ -41,7 +41,7 @@ description: "审查当前 Git 改动，检查设计原则、代码质量、性�
 **Edge cases:**
 - **No changes**: If `git diff` is empty, inform user and ask if they want to review staged changes or a specific commit range.
 - **Large diff (>500 lines)**: Summarize by file first, then review in batches by module/feature area.
-- **Mixed concerns**: Group findings by logical feature, not just file order.
+- **Mixed concerns**: Keep related findings together within each severity level.
 
 ### 2) SOLID + architecture smells
 
@@ -84,7 +84,9 @@ description: "审查当前 Git 改动，检查设计原则、代码质量、性�
 
 ### 6) 输出审查报告
 
-按严重程度从高到低分组。同一级别内按功能归类，每条问题都包含下方三项内容。省略没有问题的分组和不适用的章节。
+将所有已确认的问题汇总到一张 Markdown 表格中，每个问题一行，按 P0 → P1 → P2 → P3 排序，同一级别内按功能排列。只写一次表头，直接输出表格，不用代码块包裹。省略不适用的章节。
+
+为方便整表复制，单元格内可以写多句话，但不要插入换行或 `<br>`。单元格内容中的竖线 `|` 写成 `\|`，包括行内代码中的竖线。
 
 ```markdown
 ## 代码审查摘要
@@ -96,12 +98,9 @@ description: "审查当前 Git 改动，检查设计原则、代码质量、性�
 
 ## 发现的问题
 
-### [级别和中文名称，如 P1 · 高]
-
-- **[文件路径:行号] 简短的中文标题**
-  - **通俗说明**　[触发场景和实际影响]
-  - **问题原因**　[具体代码和出错原因]
-  - **修复建议**　[可执行的修改办法]
+| 级别 | 文件位置 | 问题标题 | 通俗说明 | 问题原因 | 修复建议 |
+| --- | --- | --- | --- | --- | --- |
+| [如 P1 · 高] | [文件路径:行号] | [简短的中文标题] | [触发场景和实际影响] | [具体代码和出错原因] | [可执行的修改办法] |
 
 ---
 
@@ -125,7 +124,7 @@ description: "审查当前 Git 改动，检查设计原则、代码质量、性�
 ::
 ```
 
-**未发现已确认的问题时**，说明检查范围和未验证的部分，保留适用的待核实项。省略问题列表和修复选项。仅有待核实项时，可写“本次审查未确认缺陷，以下风险还需核实”。
+**未发现已确认的问题时**，说明检查范围和未验证的部分，保留适用的待核实项。省略问题表格和修复选项。仅有待核实项时，可写“本次审查未确认缺陷，以下风险还需核实”。
 
 ### 7) 确认后续操作
 
